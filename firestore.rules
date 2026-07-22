@@ -1,0 +1,51 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ─── TEAMS ────────────────────────────────────────────────────────────────
+    // Phase 1: No authentication.
+    // Reads open to all — needed for employee forms and dashboard grouping.
+    // Creates and updates open to all — admin manages via Settings page.
+    // Delete permanently blocked — use isActive=false to hide a team.
+    match /teams/{docId} {
+      allow read:           if true;
+      allow create, update: if true;
+      allow delete:         if false;
+    }
+
+    // ─── EMPLOYEES ────────────────────────────────────────────────────────────
+    // Phase 1: No authentication.
+    // Reads open to all — required for the employee search dropdown.
+    // Creates and updates open to all — admin manages via Admin Panel.
+    // Delete permanently blocked — use isActive=false to deactivate.
+    match /employees/{docId} {
+      allow read:           if true;
+      allow create, update: if true;
+      allow delete:         if false;
+    }
+
+    // ─── ATTENDANCE ───────────────────────────────────────────────────────────
+    // Phase 1: No authentication.
+    // Reads open to all — required for the live dashboard.
+    // Creates and updates open to all — any team member submits their status.
+    // Delete permanently blocked — status changes use setDoc/updateDoc.
+    match /attendance/{docId} {
+      allow read:           if true;
+      allow create, update: if true;
+      allow delete:         if false;
+    }
+
+    // ─── AUDIT LOGS ───────────────────────────────────────────────────────────
+    // Phase 1: No authentication.
+    // Reads open to all — visible in admin panel.
+    // Creates open to all — app writes an entry after every attendance change.
+    // Update and delete BLOCKED — immutable tamper-proof audit trail.
+    match /audit_logs/{docId} {
+      allow read:   if true;
+      allow create: if true;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+  }
+}
